@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: kandra_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kandra
+      POSTGRES_PASSWORD: kandra_dev_password
+      POSTGRES_DB: kandra_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - kandra_pgdata:/var/lib/postgresql/data
+
+volumes:
+  kandra_pgdata:

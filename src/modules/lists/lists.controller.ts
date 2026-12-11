@@ -7,6 +7,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { BoardRole } from '@prisma/client';
 import { BoardRoles } from '../../common/decorators/board-roles.decorator';
 import {
@@ -23,6 +24,8 @@ import {
 } from "./dto/list.dto";
 import { ListsService } from "./lists.service";
 
+@ApiTags('Lists')
+@ApiBearerAuth('JWT-auth')
 @Controller('boards/:boardId/lists')
 @UseGuards(JwtAuthGuard, BoardRoleGuard)
 export class ListsController {

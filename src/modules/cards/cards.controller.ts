@@ -9,6 +9,7 @@ import {
 	Query,
 	UseGuards,
 } from "@nestjs/common";
+import { ApiBearerAuth, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { BoardRole } from "@prisma/client";
 import { BoardRoles } from "../../common/decorators/board-roles.decorator";
 import {
@@ -25,12 +26,18 @@ import {
 	UpdateChecklistItemDto,
 } from "./dto/card-details.dto";
 
+@ApiTags("Cards")
+@ApiBearerAuth("JWT-auth")
 @Controller("boards/:boardId/cards")
 @UseGuards(JwtAuthGuard, BoardRoleGuard)
 export class CardsController {
 	constructor(private readonly cardsService: CardsService) {}
 
 	@Get()
+	@ApiQuery({ name: "q", required: false, type: String })
+	@ApiQuery({ name: "assigneeId", required: false, type: String })
+	@ApiQuery({ name: "labelId", required: false, type: String })
+	@ApiQuery({ name: "due", required: false, enum: ["overdue", "upcoming", "none"] })
 	@BoardRoles(BoardRole.ADMIN, BoardRole.MEMBER, BoardRole.OBSERVER)
 	findAll(
 		@Param("boardId") boardId: string,

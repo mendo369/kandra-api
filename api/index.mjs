@@ -63,6 +63,7 @@ import { Global, Module } from "@nestjs/common";
 
 // dist-esm/modules/audit/audit.controller.js
 import { Controller as Controller2, Get as Get2, Param, Query, UseGuards } from "@nestjs/common";
+import { ApiBearerAuth, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { AuditActionType, BoardRole } from "@prisma/client";
 
 // dist-esm/common/decorators/board-roles.decorator.js
@@ -233,6 +234,8 @@ var AuditController = class AuditController2 {
 };
 __decorate7([
   Get2(),
+  ApiQuery({ name: "actionType", required: false, enum: AuditActionType }),
+  ApiQuery({ name: "q", required: false, type: String }),
   BoardRoles(BoardRole.ADMIN, BoardRole.MEMBER, BoardRole.OBSERVER),
   __param(0, Param("boardId")),
   __param(1, Query("actionType")),
@@ -242,6 +245,8 @@ __decorate7([
   __metadata4("design:returntype", void 0)
 ], AuditController.prototype, "findAll", null);
 AuditController = __decorate7([
+  ApiTags("Audit"),
+  ApiBearerAuth("JWT-auth"),
   Controller2("boards/:boardId/audit"),
   UseGuards(JwtAuthGuard, BoardRoleGuard),
   __metadata4("design:paramtypes", [AuditService])
@@ -273,6 +278,7 @@ import { PassportModule } from "@nestjs/passport";
 
 // dist-esm/modules/auth/auth.controller.js
 import { Body, Controller as Controller3, Get as Get3, HttpCode, HttpStatus, Post, UseGuards as UseGuards2 } from "@nestjs/common";
+import { ApiBearerAuth as ApiBearerAuth2, ApiTags as ApiTags2 } from "@nestjs/swagger";
 
 // dist-esm/common/decorators/current-user.decorator.js
 import { createParamDecorator } from "@nestjs/common";
@@ -351,6 +357,7 @@ AuthService = __decorate9([
 ], AuthService);
 
 // dist-esm/modules/auth/dto/login.dto.js
+import { ApiProperty } from "@nestjs/swagger";
 import { IsEmail, IsString, MinLength } from "class-validator";
 var __decorate10 = function(decorators, target, key, desc) {
   var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -366,16 +373,19 @@ var LoginDto = class {
   password;
 };
 __decorate10([
+  ApiProperty({ example: "luis@univalle.edu.co" }),
   IsEmail(),
   __metadata6("design:type", String)
 ], LoginDto.prototype, "email", void 0);
 __decorate10([
+  ApiProperty({ example: "Password123!" }),
   IsString(),
   MinLength(1),
   __metadata6("design:type", String)
 ], LoginDto.prototype, "password", void 0);
 
 // dist-esm/modules/auth/dto/register.dto.js
+import { ApiProperty as ApiProperty2 } from "@nestjs/swagger";
 import { IsEmail as IsEmail2, IsString as IsString2, MaxLength, MinLength as MinLength2 } from "class-validator";
 var __decorate11 = function(decorators, target, key, desc) {
   var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -392,16 +402,19 @@ var RegisterDto = class {
   password;
 };
 __decorate11([
+  ApiProperty2({ example: "Luis Mendoza", minLength: 2, maxLength: 100 }),
   IsString2(),
   MinLength2(2),
   MaxLength(100),
   __metadata7("design:type", String)
 ], RegisterDto.prototype, "fullName", void 0);
 __decorate11([
+  ApiProperty2({ example: "luis@univalle.edu.co" }),
   IsEmail2(),
   __metadata7("design:type", String)
 ], RegisterDto.prototype, "email", void 0);
 __decorate11([
+  ApiProperty2({ example: "Password123!", minLength: 8, maxLength: 72 }),
   IsString2(),
   MinLength2(8),
   MaxLength(72),
@@ -458,6 +471,7 @@ __decorate12([
 ], AuthController.prototype, "login", null);
 __decorate12([
   Get3("me"),
+  ApiBearerAuth2("JWT-auth"),
   UseGuards2(JwtAuthGuard),
   __param2(0, CurrentUser()),
   __metadata8("design:type", Function),
@@ -466,6 +480,7 @@ __decorate12([
 ], AuthController.prototype, "me", null);
 __decorate12([
   Post("logout"),
+  ApiBearerAuth2("JWT-auth"),
   UseGuards2(JwtAuthGuard),
   HttpCode(HttpStatus.OK),
   __metadata8("design:type", Function),
@@ -473,6 +488,7 @@ __decorate12([
   __metadata8("design:returntype", void 0)
 ], AuthController.prototype, "logout", null);
 AuthController = __decorate12([
+  ApiTags2("Auth"),
   Controller3("auth"),
   __metadata8("design:paramtypes", [AuthService])
 ], AuthController);
@@ -551,6 +567,7 @@ import { Module as Module3 } from "@nestjs/common";
 
 // dist-esm/modules/boards/boards.controller.js
 import { Body as Body2, Controller as Controller4, Delete, Get as Get4, Param as Param2, Patch, Post as Post2, Query as Query2, UseGuards as UseGuards3 } from "@nestjs/common";
+import { ApiBearerAuth as ApiBearerAuth3, ApiQuery as ApiQuery2, ApiTags as ApiTags3 } from "@nestjs/swagger";
 import { BoardRole as BoardRole3 } from "@prisma/client";
 
 // dist-esm/modules/boards/boards.service.js
@@ -735,6 +752,7 @@ BoardsService = __decorate15([
 ], BoardsService);
 
 // dist-esm/modules/boards/dto/create-board.dto.js
+import { ApiProperty as ApiProperty3, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsString as IsString3, MaxLength as MaxLength2, MinLength as MinLength3 } from "class-validator";
 var __decorate16 = function(decorators, target, key, desc) {
   var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -750,12 +768,14 @@ var CreateBoardDto = class {
   description;
 };
 __decorate16([
+  ApiProperty3({ example: "Proyecto Desarrollo de Software 1" }),
   IsString3(),
   MinLength3(2),
   MaxLength2(120),
   __metadata11("design:type", String)
 ], CreateBoardDto.prototype, "name", void 0);
 __decorate16([
+  ApiPropertyOptional({ example: "Tablero Kanban del sprint final" }),
   IsOptional(),
   IsString3(),
   MaxLength2(300),
@@ -763,6 +783,7 @@ __decorate16([
 ], CreateBoardDto.prototype, "description", void 0);
 
 // dist-esm/modules/boards/dto/update-board.dto.js
+import { ApiProperty as ApiProperty4, ApiPropertyOptional as ApiPropertyOptional2 } from "@nestjs/swagger";
 import { IsBoolean, IsOptional as IsOptional2, IsString as IsString4, MaxLength as MaxLength3, MinLength as MinLength4 } from "class-validator";
 var __decorate17 = function(decorators, target, key, desc) {
   var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -778,6 +799,7 @@ var UpdateBoardDto = class {
   description;
 };
 __decorate17([
+  ApiPropertyOptional2({ example: "Tablero Renombrado" }),
   IsOptional2(),
   IsString4(),
   MinLength4(2),
@@ -785,6 +807,7 @@ __decorate17([
   __metadata12("design:type", String)
 ], UpdateBoardDto.prototype, "name", void 0);
 __decorate17([
+  ApiPropertyOptional2({ example: "Nueva descripci\xF3n del tablero" }),
   IsOptional2(),
   IsString4(),
   MaxLength3(300),
@@ -794,6 +817,7 @@ var ArchiveBoardDto = class {
   archived;
 };
 __decorate17([
+  ApiProperty4({ example: true }),
   IsBoolean(),
   __metadata12("design:type", Boolean)
 ], ArchiveBoardDto.prototype, "archived", void 0);
@@ -802,12 +826,14 @@ var CreateLabelDto = class {
   color;
 };
 __decorate17([
+  ApiProperty4({ example: "QA" }),
   IsString4(),
   MinLength4(1),
   MaxLength3(40),
   __metadata12("design:type", String)
 ], CreateLabelDto.prototype, "name", void 0);
 __decorate17([
+  ApiProperty4({ example: "blue" }),
   IsString4(),
   MinLength4(2),
   MaxLength3(20),
@@ -858,6 +884,7 @@ var BoardsController = class BoardsController2 {
 };
 __decorate18([
   Get4(),
+  ApiQuery2({ name: "archived", required: false, type: Boolean }),
   __param3(0, CurrentUser()),
   __param3(1, Query2("archived")),
   __metadata13("design:type", Function),
@@ -925,6 +952,8 @@ __decorate18([
   __metadata13("design:returntype", void 0)
 ], BoardsController.prototype, "removeLabel", null);
 BoardsController = __decorate18([
+  ApiTags3("Boards"),
+  ApiBearerAuth3("JWT-auth"),
   Controller4("boards"),
   UseGuards3(JwtAuthGuard),
   __metadata13("design:paramtypes", [BoardsService])
@@ -951,6 +980,7 @@ import { Module as Module4 } from "@nestjs/common";
 
 // dist-esm/modules/cards/cards.controller.js
 import { Body as Body3, Controller as Controller5, Delete as Delete2, Get as Get5, Param as Param3, Patch as Patch2, Post as Post3, Query as Query3, UseGuards as UseGuards4 } from "@nestjs/common";
+import { ApiBearerAuth as ApiBearerAuth4, ApiQuery as ApiQuery3, ApiTags as ApiTags4 } from "@nestjs/swagger";
 import { BoardRole as BoardRole5 } from "@prisma/client";
 
 // dist-esm/modules/cards/cards.service.js
@@ -1290,6 +1320,7 @@ CardsService = __decorate20([
 ], CardsService);
 
 // dist-esm/modules/cards/dto/card.dto.js
+import { ApiProperty as ApiProperty5, ApiPropertyOptional as ApiPropertyOptional3 } from "@nestjs/swagger";
 import { IsArray, IsInt, IsISO8601, IsOptional as IsOptional3, IsString as IsString5, MaxLength as MaxLength4, Min, MinLength as MinLength5 } from "class-validator";
 var __decorate21 = function(decorators, target, key, desc) {
   var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -1307,22 +1338,26 @@ var CreateCardDto = class {
   dueDate;
 };
 __decorate21([
+  ApiProperty5({ example: "list-uuid" }),
   IsString5(),
   __metadata15("design:type", String)
 ], CreateCardDto.prototype, "listId", void 0);
 __decorate21([
+  ApiProperty5({ example: "Implementar autenticaci\xF3n JWT" }),
   IsString5(),
   MinLength5(1),
   MaxLength4(180),
   __metadata15("design:type", String)
 ], CreateCardDto.prototype, "title", void 0);
 __decorate21([
+  ApiPropertyOptional3({ example: "Configurar Passport JWT y bcrypt" }),
   IsOptional3(),
   IsString5(),
   MaxLength4(2e3),
   __metadata15("design:type", String)
 ], CreateCardDto.prototype, "description", void 0);
 __decorate21([
+  ApiPropertyOptional3({ example: "2026-12-20T12:00:00.000Z", nullable: true }),
   IsOptional3(),
   IsISO8601(),
   __metadata15("design:type", Object)
@@ -1335,6 +1370,7 @@ var UpdateCardDto = class {
   labelIds;
 };
 __decorate21([
+  ApiPropertyOptional3({ example: "Implementar autenticaci\xF3n JWT + RBAC" }),
   IsOptional3(),
   IsString5(),
   MinLength5(1),
@@ -1342,23 +1378,27 @@ __decorate21([
   __metadata15("design:type", String)
 ], UpdateCardDto.prototype, "title", void 0);
 __decorate21([
+  ApiPropertyOptional3({ example: "Descripci\xF3n actualizada" }),
   IsOptional3(),
   IsString5(),
   MaxLength4(2e3),
   __metadata15("design:type", String)
 ], UpdateCardDto.prototype, "description", void 0);
 __decorate21([
+  ApiPropertyOptional3({ example: "2026-12-22T12:00:00.000Z", nullable: true }),
   IsOptional3(),
   IsISO8601(),
   __metadata15("design:type", Object)
 ], UpdateCardDto.prototype, "dueDate", void 0);
 __decorate21([
+  ApiPropertyOptional3({ type: [String], example: ["user-uuid-1"] }),
   IsOptional3(),
   IsArray(),
   IsString5({ each: true }),
   __metadata15("design:type", Array)
 ], UpdateCardDto.prototype, "assigneeIds", void 0);
 __decorate21([
+  ApiPropertyOptional3({ type: [String], example: ["label-uuid-1"] }),
   IsOptional3(),
   IsArray(),
   IsString5({ each: true }),
@@ -1369,16 +1409,19 @@ var MoveCardDto = class {
   position;
 };
 __decorate21([
+  ApiProperty5({ example: "target-list-uuid" }),
   IsString5(),
   __metadata15("design:type", String)
 ], MoveCardDto.prototype, "targetListId", void 0);
 __decorate21([
+  ApiProperty5({ example: 0, minimum: 0 }),
   IsInt(),
   Min(0),
   __metadata15("design:type", Number)
 ], MoveCardDto.prototype, "position", void 0);
 
 // dist-esm/modules/cards/dto/card-details.dto.js
+import { ApiProperty as ApiProperty6, ApiPropertyOptional as ApiPropertyOptional4 } from "@nestjs/swagger";
 import { IsBoolean as IsBoolean2, IsOptional as IsOptional4, IsString as IsString6, MaxLength as MaxLength5, MinLength as MinLength6 } from "class-validator";
 var __decorate22 = function(decorators, target, key, desc) {
   var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -1393,6 +1436,7 @@ var CreateChecklistItemDto = class {
   text;
 };
 __decorate22([
+  ApiProperty6({ example: "Validar l\xEDmite WIP en el servidor" }),
   IsString6(),
   MinLength6(1),
   MaxLength5(200),
@@ -1403,6 +1447,7 @@ var UpdateChecklistItemDto = class {
   completed;
 };
 __decorate22([
+  ApiPropertyOptional4({ example: "Validar l\xEDmite WIP en servidor y UI" }),
   IsOptional4(),
   IsString6(),
   MinLength6(1),
@@ -1410,6 +1455,7 @@ __decorate22([
   __metadata16("design:type", String)
 ], UpdateChecklistItemDto.prototype, "text", void 0);
 __decorate22([
+  ApiPropertyOptional4({ example: true }),
   IsOptional4(),
   IsBoolean2(),
   __metadata16("design:type", Boolean)
@@ -1418,6 +1464,7 @@ var CreateCommentDto = class {
   content;
 };
 __decorate22([
+  ApiProperty6({ example: "Listo para revisi\xF3n en staging." }),
   IsString6(),
   MinLength6(1),
   MaxLength5(1e3),
@@ -1480,6 +1527,10 @@ var CardsController = class CardsController2 {
 };
 __decorate23([
   Get5(),
+  ApiQuery3({ name: "q", required: false, type: String }),
+  ApiQuery3({ name: "assigneeId", required: false, type: String }),
+  ApiQuery3({ name: "labelId", required: false, type: String }),
+  ApiQuery3({ name: "due", required: false, enum: ["overdue", "upcoming", "none"] }),
   BoardRoles(BoardRole5.ADMIN, BoardRole5.MEMBER, BoardRole5.OBSERVER),
   __param4(0, Param3("boardId")),
   __param4(1, Query3("q")),
@@ -1597,6 +1648,8 @@ __decorate23([
   __metadata17("design:returntype", void 0)
 ], CardsController.prototype, "removeComment", null);
 CardsController = __decorate23([
+  ApiTags4("Cards"),
+  ApiBearerAuth4("JWT-auth"),
   Controller5("boards/:boardId/cards"),
   UseGuards4(JwtAuthGuard, BoardRoleGuard),
   __metadata17("design:paramtypes", [CardsService])
@@ -1623,9 +1676,11 @@ import { Module as Module5 } from "@nestjs/common";
 
 // dist-esm/modules/lists/lists.controller.js
 import { Body as Body4, Controller as Controller6, Get as Get6, Param as Param4, Patch as Patch3, Post as Post4, UseGuards as UseGuards5 } from "@nestjs/common";
+import { ApiBearerAuth as ApiBearerAuth5, ApiTags as ApiTags5 } from "@nestjs/swagger";
 import { BoardRole as BoardRole6 } from "@prisma/client";
 
 // dist-esm/modules/lists/dto/list.dto.js
+import { ApiProperty as ApiProperty7, ApiPropertyOptional as ApiPropertyOptional5 } from "@nestjs/swagger";
 import { ArrayMinSize, IsArray as IsArray2, IsBoolean as IsBoolean3, IsInt as IsInt2, IsOptional as IsOptional5, IsString as IsString7, MaxLength as MaxLength6, Min as Min2, MinLength as MinLength7 } from "class-validator";
 var __decorate25 = function(decorators, target, key, desc) {
   var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -1641,12 +1696,14 @@ var CreateListDto = class {
   wipLimit;
 };
 __decorate25([
+  ApiProperty7({ example: "En revisi\xF3n" }),
   IsString7(),
   MinLength7(1),
   MaxLength6(80),
   __metadata18("design:type", String)
 ], CreateListDto.prototype, "title", void 0);
 __decorate25([
+  ApiPropertyOptional5({ example: 3, nullable: true }),
   IsOptional5(),
   IsInt2(),
   Min2(1),
@@ -1657,6 +1714,7 @@ var UpdateListDto = class {
   wipLimit;
 };
 __decorate25([
+  ApiPropertyOptional5({ example: "En progreso" }),
   IsOptional5(),
   IsString7(),
   MinLength7(1),
@@ -1664,6 +1722,7 @@ __decorate25([
   __metadata18("design:type", String)
 ], UpdateListDto.prototype, "title", void 0);
 __decorate25([
+  ApiPropertyOptional5({ example: 4, nullable: true }),
   IsOptional5(),
   IsInt2(),
   Min2(1),
@@ -1673,6 +1732,7 @@ var ReorderListsDto = class {
   orderedIds;
 };
 __decorate25([
+  ApiProperty7({ type: [String], example: ["list-uuid-1", "list-uuid-2"] }),
   IsArray2(),
   ArrayMinSize(1),
   IsString7({ each: true }),
@@ -1682,6 +1742,7 @@ var ArchiveListDto = class {
   archived;
 };
 __decorate25([
+  ApiProperty7({ example: true }),
   IsBoolean3(),
   __metadata18("design:type", Boolean)
 ], ArchiveListDto.prototype, "archived", void 0);
@@ -1904,6 +1965,8 @@ __decorate27([
   __metadata20("design:returntype", void 0)
 ], ListsController.prototype, "archive", null);
 ListsController = __decorate27([
+  ApiTags5("Lists"),
+  ApiBearerAuth5("JWT-auth"),
   Controller6("boards/:boardId/lists"),
   UseGuards5(JwtAuthGuard, BoardRoleGuard),
   __metadata20("design:paramtypes", [ListsService])
@@ -1930,9 +1993,11 @@ import { Module as Module6 } from "@nestjs/common";
 
 // dist-esm/modules/members/members.controller.js
 import { Body as Body5, Controller as Controller7, Delete as Delete3, Get as Get7, Param as Param5, Patch as Patch4, Post as Post5, Query as Query4, UseGuards as UseGuards6 } from "@nestjs/common";
+import { ApiBearerAuth as ApiBearerAuth6, ApiQuery as ApiQuery4, ApiTags as ApiTags6 } from "@nestjs/swagger";
 import { BoardRole as BoardRole9 } from "@prisma/client";
 
 // dist-esm/modules/members/dto/member.dto.js
+import { ApiProperty as ApiProperty8 } from "@nestjs/swagger";
 import { BoardRole as BoardRole7 } from "@prisma/client";
 import { IsEmail as IsEmail3, IsEnum } from "class-validator";
 var __decorate29 = function(decorators, target, key, desc) {
@@ -1949,10 +2014,12 @@ var InviteMemberDto = class {
   role;
 };
 __decorate29([
+  ApiProperty8({ example: "compa\xF1ero@univalle.edu.co" }),
   IsEmail3(),
   __metadata21("design:type", String)
 ], InviteMemberDto.prototype, "email", void 0);
 __decorate29([
+  ApiProperty8({ enum: BoardRole7, example: BoardRole7.MEMBER }),
   IsEnum(BoardRole7),
   __metadata21("design:type", String)
 ], InviteMemberDto.prototype, "role", void 0);
@@ -1960,6 +2027,7 @@ var UpdateMemberRoleDto = class {
   role;
 };
 __decorate29([
+  ApiProperty8({ enum: BoardRole7, example: BoardRole7.ADMIN }),
   IsEnum(BoardRole7),
   __metadata21("design:type", String)
 ], UpdateMemberRoleDto.prototype, "role", void 0);
@@ -2133,6 +2201,8 @@ var MembersController = class MembersController2 {
 };
 __decorate31([
   Get7(),
+  ApiQuery4({ name: "q", required: false, type: String }),
+  ApiQuery4({ name: "role", required: false, enum: BoardRole9 }),
   BoardRoles(BoardRole9.ADMIN, BoardRole9.MEMBER, BoardRole9.OBSERVER),
   __param6(0, Param5("boardId")),
   __param6(1, Query4("q")),
@@ -2173,6 +2243,8 @@ __decorate31([
   __metadata23("design:returntype", void 0)
 ], MembersController.prototype, "remove", null);
 MembersController = __decorate31([
+  ApiTags6("Members"),
+  ApiBearerAuth6("JWT-auth"),
   Controller7("boards/:boardId/members"),
   UseGuards6(JwtAuthGuard, BoardRoleGuard),
   __metadata23("design:paramtypes", [MembersService])
@@ -2238,12 +2310,36 @@ AppModule = __decorate34([
   })
 ], AppModule);
 
+// dist-esm/swagger.js
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+var SWAGGER_CDN_VERSION = "5.18.2";
+function setupSwagger(app) {
+  const config = new DocumentBuilder().setTitle("Kandra API").setDescription("API REST para la plataforma web de gesti\xF3n de tareas con tableros Kanban (Tableros, Listas, Tarjetas, Roles RBAC, L\xEDmite WIP y Auditor\xEDa).").setVersion("1.0").addBearerAuth({
+    type: "http",
+    scheme: "bearer",
+    bearerFormat: "JWT",
+    description: "Ingresa el accessToken JWT obtenido en /api/auth/login"
+  }, "JWT-auth").build();
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup("api/docs", app, document, {
+    customSiteTitle: "Kandra API Docs",
+    customCssUrl: `https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/${SWAGGER_CDN_VERSION}/swagger-ui.min.css`,
+    customJs: [
+      `https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/${SWAGGER_CDN_VERSION}/swagger-ui-bundle.min.js`,
+      `https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/${SWAGGER_CDN_VERSION}/swagger-ui-standalone-preset.min.js`
+    ],
+    swaggerOptions: {
+      persistAuthorization: true
+    }
+  });
+}
+
 // dist-esm/serverless.js
 var cachedServer = null;
 async function bootstrapServer() {
   if (!cachedServer) {
     const app = await NestFactory.create(AppModule);
-    app.use(helmet());
+    app.use(helmet({ contentSecurityPolicy: false }));
     app.setGlobalPrefix("api");
     const rawOrigins = process.env.FRONTEND_URL?.trim();
     const corsOrigin = rawOrigins === "*" ? true : rawOrigins ? rawOrigins.split(",").map((o) => o.trim()) : ["http://localhost:4200"];
@@ -2256,6 +2352,7 @@ async function bootstrapServer() {
       forbidNonWhitelisted: true,
       transform: true
     }));
+    setupSwagger(app);
     await app.init();
     cachedServer = app.getHttpAdapter().getInstance();
   }

@@ -2,11 +2,12 @@ import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import helmet from "helmet";
 import { AppModule } from "./app.module";
+import { setupSwagger } from "./swagger";
 
 async function bootstrap() {
 	const app = await NestFactory.create(AppModule);
 
-	app.use(helmet());
+	app.use(helmet({ contentSecurityPolicy: false }));
 	app.setGlobalPrefix("api");
 
 	app.enableCors({
@@ -21,6 +22,8 @@ async function bootstrap() {
 			transform: true,
 		}),
 	);
+
+	setupSwagger(app);
 
 	await app.listen(process.env.PORT || 3000);
 }

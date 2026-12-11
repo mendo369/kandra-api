@@ -4,6 +4,7 @@ import { NestFactory } from "@nestjs/core";
 import type { Express, Request, Response } from "express";
 import helmet from "helmet";
 import { AppModule } from "./app.module";
+import { setupSwagger } from "./swagger";
 
 let cachedServer: Express | null = null;
 
@@ -11,7 +12,7 @@ async function bootstrapServer(): Promise<Express> {
 	if (!cachedServer) {
 		const app = await NestFactory.create(AppModule);
 
-		app.use(helmet());
+		app.use(helmet({ contentSecurityPolicy: false }));
 		app.setGlobalPrefix("api");
 
 		const rawOrigins = process.env.FRONTEND_URL?.trim();
@@ -34,6 +35,8 @@ async function bootstrapServer(): Promise<Express> {
 				transform: true,
 			}),
 		);
+
+		setupSwagger(app);
 
 		await app.init();
 		cachedServer = app.getHttpAdapter().getInstance() as Express;

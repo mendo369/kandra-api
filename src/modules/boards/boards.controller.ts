@@ -9,6 +9,7 @@ import {
 	Query,
 	UseGuards,
 } from "@nestjs/common";
+import { ApiBearerAuth, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { BoardRole } from "@prisma/client";
 import { BoardRoles } from "../../common/decorators/board-roles.decorator";
 import {
@@ -25,12 +26,15 @@ import {
 	UpdateBoardDto,
 } from "./dto/update-board.dto";
 
+@ApiTags("Boards")
+@ApiBearerAuth("JWT-auth")
 @Controller("boards")
 @UseGuards(JwtAuthGuard)
 export class BoardsController {
 	constructor(private readonly boardsService: BoardsService) {}
 
 	@Get()
+	@ApiQuery({ name: "archived", required: false, type: Boolean })
 	findAll(@CurrentUser() user: AuthUser, @Query("archived") archived?: string) {
 		return this.boardsService.findAllForUser(user.id, archived === "true");
 	}

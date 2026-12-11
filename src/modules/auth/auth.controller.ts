@@ -7,6 +7,7 @@ import {
 	Post,
 	UseGuards,
 } from "@nestjs/common";
+import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import {
 	type AuthUser,
 	CurrentUser,
@@ -16,6 +17,7 @@ import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
 
+@ApiTags("Auth")
 @Controller("auth")
 export class AuthController {
 	constructor(private readonly authService: AuthService) {}
@@ -32,12 +34,14 @@ export class AuthController {
 	}
 
 	@Get("me")
+	@ApiBearerAuth("JWT-auth")
 	@UseGuards(JwtAuthGuard)
 	me(@CurrentUser() user: AuthUser) {
 		return user;
 	}
 
 	@Post("logout")
+	@ApiBearerAuth("JWT-auth")
 	@UseGuards(JwtAuthGuard)
 	@HttpCode(HttpStatus.OK)
 	logout() {

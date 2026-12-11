@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
 	ArrayMinSize,
 	IsArray,
@@ -11,11 +12,13 @@ import {
 } from "class-validator";
 
 export class CreateListDto {
+	@ApiProperty({ example: "En revisión" })
 	@IsString()
 	@MinLength(1)
 	@MaxLength(80)
 	title: string;
 
+	@ApiPropertyOptional({ example: 3, nullable: true })
 	@IsOptional()
 	@IsInt()
 	@Min(1)
@@ -23,12 +26,14 @@ export class CreateListDto {
 }
 
 export class UpdateListDto {
+	@ApiPropertyOptional({ example: "En progreso" })
 	@IsOptional()
 	@IsString()
 	@MinLength(1)
 	@MaxLength(80)
 	title?: string;
 
+	@ApiPropertyOptional({ example: 4, nullable: true })
 	@IsOptional()
 	@IsInt()
 	@Min(1)
@@ -36,6 +41,7 @@ export class UpdateListDto {
 }
 
 export class ReorderListsDto {
+	@ApiProperty({ type: [String], example: ["list-uuid-1", "list-uuid-2"] })
 	@IsArray()
 	@ArrayMinSize(1)
 	@IsString({ each: true })
@@ -43,6 +49,7 @@ export class ReorderListsDto {
 }
 
 export class ArchiveListDto {
+	@ApiProperty({ example: true })
 	@IsBoolean()
 	archived: boolean;
 }

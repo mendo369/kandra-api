@@ -1,0 +1,181 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BoardRole {
+  ADMIN
+  MEMBER
+  OBSERVER
+}
+
+enum AuditActionType {
+  BOARD
+  MEMBER
+  LIST
+  CARD
+  WIP
+}
+
+model User {
+  id           String   @id @default(uuid())
+  fullName     String   @map("full_name")
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  memberships   BoardMember[]
+  assignedCards CardAssignee[]
+  comments      Comment[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
+}
+
+model Board {
+  id          String   @id @default(uuid())
+  name        String
+  description String   @default("")
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  members   BoardMember[]
+  lists     List[]
+  labels    Label[]
+  auditLogs AuditLog[]
+
+  @@map("boards")
+}
+
+model BoardMember {
+  boardId  String    @map("board_id")
+  userId   String    @map("user_id")
+  role     BoardRole @default(MEMBER)
+  joinedAt DateTime  @default(now()) @map("joined_at")
+
+  board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([boardId, userId])
+  @@map("board_members")
+}
+
+model List {
+  id        String   @id @default(uuid())
+  boardId   String   @map("board_id")
+  title     String
+  position  Int
+  wipLimit  Int?     @map("wip_limit")
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  board Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  cards Card[]
+
+  @@index([boardId, position])
+  @@map("lists")
+}
+
+model Card {
+  id          String    @id @default(uuid())
+  listId      String    @map("list_id")
+  title       String
+  description String    @default("")
+  dueDate     DateTime? @map("due_date")
+  position    Int
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  list      List            @relation(fields: [listId], references: [id], onDelete: Cascade)
+  assignees CardAssignee[]
+  labels    CardLabel[]
+  checklist ChecklistItem[]
+  comments  Comment[]
+
+  @@index([listId, position])
+  @@index([dueDate])
+  @@map("cards")
+}
+
+model CardAssignee {
+  cardId String @map("card_id")
+  userId String @map("user_id")
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([cardId, userId])
+  @@map("card_assignees")
+}
+
+model Label {
+  id      String @id @default(uuid())
+  boardId String @map("board_id")
+  name    String
+  color   String
+
+  board Board       @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  cards CardLabel[]
+
+  @@unique([boardId, name])
+  @@map("labels")
+}
+
+model CardLabel {
+  cardId  String @map("card_id")
+  labelId String @map("label_id")
+
+  card  Card  @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  label Label @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([cardId, labelId])
+  @@map("card_labels")
+}
+
+model ChecklistItem {
+  id        String  @id @default(uuid())
+  cardId    String  @map("card_id")
+  text      String
+  completed Boolean @default(false)
+  position  Int     @default(0)
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId, position])
+  @@map("checklist_items")
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  cardId    String   @map("card_id")
+  authorId  String   @map("author_id")
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  card   Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([cardId, createdAt])
+  @@map("comments")
+}
+
+model AuditLog {
+  id         String          @id @default(uuid())
+  boardId    String          @map("board_id")
+  actorId    String          @map("actor_id")
+  actionType AuditActionType @map("action_type")
+  summary    String
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  actor User  @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([boardId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}

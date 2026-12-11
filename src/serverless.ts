@@ -13,12 +13,16 @@ async function bootstrapServer(): Promise<Express> {
 		app.use(helmet());
 		app.setGlobalPrefix("api");
 
-		const origins = process.env.FRONTEND_URL
-			? process.env.FRONTEND_URL.split(",").map((o) => o.trim())
-			: ["http://localhost:4200"];
+		const rawOrigins = process.env.FRONTEND_URL?.trim();
+		const corsOrigin =
+			rawOrigins === "*"
+				? true
+				: rawOrigins
+					? rawOrigins.split(",").map((o) => o.trim())
+					: ["http://localhost:4200"];
 
 		app.enableCors({
-			origin: origins.length === 1 ? origins[0] : origins,
+			origin: corsOrigin,
 			credentials: true,
 		});
 
